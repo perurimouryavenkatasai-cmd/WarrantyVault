@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WarrantyVault - Your Product Memory</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; color: #222; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    h1 { color: #1a73e8; }
+    .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    input, button { padding: 10px; margin: 6px 0; width: 100%; box-sizing: border-box; border-radius: 5px; border: 1px solid #ccc; }
+    button { background: #1a73e8; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    button:hover { background: #1557b0; }
+    .item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 10px 0; }
+    .delete-btn { background: #d93025; width: auto; padding: 6px 12px; }
+  </style>
+</head>
+<body>
+
+  <h1>🛡️ WarrantyVault</h1>
+  <p>Your Product Memory — Track product warranties and expiry dates easily.</p>
+
+  <div class="card">
+    <h3>Add New Product</h3>
+    <input type="text" id="productName" placeholder="Product Name (e.g., ASUS ExpertBook)" required>
+    <input type="date" id="purchaseDate" required>
+    <input type="number" id="warrantyMonths" placeholder="Warranty Period (in months)" required>
+    <button onclick="addWarranty()">Save Warranty</button>
+  </div>
+
+  <div class="card">
+    <h3>Saved Warranties</h3>
+    <div id="warrantyList">No products saved yet.</div>
+  </div>
+
+  <script>
+    let warranties = JSON.parse(localStorage.getItem('warranties')) || [];
+
+    function renderWarranties() {
+      const list = document.getElementById('warrantyList');
+      if (warranties.length === 0) {
+        list.innerHTML = 'No products saved yet.';
+        return;
+      }
+      list.innerHTML = warranties.map((item, index) => `
+        <div class="item">
+          <div>
+            <strong>${item.name}</strong><br>
+            <small>Purchased: ${item.purchaseDate} | Expires: <b>${item.expiryDate}</b></small>
+          </div>
+          <button class="delete-btn" onclick="deleteWarranty(${index})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function addWarranty() {
+      const name = document.getElementById('productName').value.trim();
+      const purchaseDate = document.getElementById('purchaseDate').value;
+      const months = parseInt(document.getElementById('warrantyMonths').value);
+
+      if (!name || !purchaseDate || isNaN(months)) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      const date = new Date(purchaseDate);
+      date.setMonth(date.getMonth() + months);
+      const expiryDate = date.toISOString().split('T')[0];
+
+      warranties.push({ name, purchaseDate, expiryDate });
+      localStorage.setItem('warranties', JSON.stringify(warranties));
+      renderWarranties();
+
+      document.getElementById('productName').value = '';
+      document.getElementById('purchaseDate').value = '';
+      document.getElementById('warrantyMonths').value = '';
+    }
+
+    function deleteWarranty(index) {
+      warranties.splice(index, 1);
+      localStorage.setItem('warranties', JSON.stringify(warranties));
+      renderWarranties();
+    }
+
+    renderWarranties();
+  </script>
+
+</body>
+</html>
